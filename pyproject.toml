@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sec-chaos-proxy"
+version = "0.1.0"
+description = "Deterministic ASGI chaos middleware."
+keywords = ["python", "appsec", "application-security", "security-testing", "chaos-engineering", "proxy", "chaos-proxy", "developer-tools"]
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Mohamed Ali" }]
+dependencies = [
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.7",
+]
+
+[project.scripts]
+sec-chaos-proxy = "sec_chaos_proxy.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sec_chaos_proxy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
