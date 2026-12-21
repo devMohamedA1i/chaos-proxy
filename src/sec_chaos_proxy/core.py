@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import random
 from dataclasses import dataclass
 
@@ -20,8 +21,17 @@ class ChaosConfig:
     def validate(self):
         if not 0 <= self.error_rate <= 1 or not 0 <= self.drop_rate <= 1:
             raise ValueError("rates must be between 0 and 1")
-        if self.latency_ms < 0 or self.jitter_ms < 0:
-            raise ValueError("latencies must not be negative")
+        if (
+            not math.isfinite(self.latency_ms)
+            or not math.isfinite(self.jitter_ms)
+            or self.latency_ms < 0
+            or self.jitter_ms < 0
+        ):
+            raise ValueError("latencies must be finite and not negative")
+        if not 100 <= int(self.error_status) <= 599:
+            raise ValueError("error_status must be a valid HTTP status code")
+        if not self.header_name or any(c in self.header_name for c in ("\r", "\n", ":", " ", "\t")):
+            raise ValueError("invalid header_name")
         return self
 
 
@@ -67,7 +77,7 @@ class ChaosProxy:
         async def send_with_header(message):
             if message.get("type") == "http.response.start":
                 headers = list(message.get("headers") or [])
-                headers.append((self.config.header_name.lower().encode(), b"1"))
+                headers.append((self.config.header_name.lower().encode("ascii"), b"1"))
                 message = {**message, "headers": headers}
             await send(message)
 
